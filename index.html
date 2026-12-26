@@ -18,6 +18,9 @@
     --quiet: #6B7078;
     --faint: #9AA0A8;
     --key: #111214;
+    --key-soft: rgba(17, 18, 20, 0.06);
+    --line: #E5E7EB;
+    --ink: #111214;
     --on-key: #FFFFFF;
     --red: #DC2626;
     --amber: #D97706;
@@ -34,6 +37,9 @@
       --quiet: #B6BAC4;
       --faint: #7E8490;
       --key: #F4F5F7;
+      --key-soft: rgba(244, 245, 247, 0.12);
+      --line: rgba(255, 255, 255, 0.12);
+      --ink: #F4F5F7;
       --on-key: #111214;
       --red: #F87171;
       --amber: #FBBF24;
@@ -402,65 +408,184 @@
     min-width: 140px;
     text-align: center;
   }
-  .week-cols {
+  .week-grid-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    min-width: 0;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .week-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    min-width: 520px;
   }
   @media (min-width: 760px) {
-    .week-cols {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
+    .week-grid {
+      min-width: 0;
+      width: 100%;
     }
   }
-  .day-col {
-    background: var(--fill);
-    border-radius: 16px;
-    padding: 12px;
+  .week-head-cell {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-  }
-  .day-col.is-today {
-    box-shadow: inset 0 0 0 2px var(--key);
-  }
-  .day-col-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .day-col-name {
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .day-col-date {
-    font-size: 12px;
-    color: var(--quiet);
-  }
-  .week-chip {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    text-align: left;
-    width: 100%;
-    min-height: 44px;
-  }
-  .week-chip.is-skipped { opacity: .48; }
-  .week-chip-top {
-    display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
+    justify-content: center;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    background: var(--card);
+    min-width: 0;
+    gap: 2px;
+  }
+  .week-head-cell:last-child {
+    border-right: none;
+  }
+  .week-head-cell.corner {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    font-size: 11px;
+    color: var(--quiet);
     font-weight: 600;
   }
-  .week-chip-time {
+  .week-head-cell.is-today {
+    background: var(--key-soft);
+    color: var(--key);
+  }
+  .week-head-cell .day-col-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .week-head-cell .day-col-date {
+    font-size: 11px;
+    color: var(--quiet);
+    line-height: 1.2;
+  }
+  .week-head-cell.is-today .day-col-date {
+    color: var(--key);
+    font-weight: 600;
+  }
+  .week-time-axis {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+  }
+  .week-time-label {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1;
+    transform: translateY(-50%);
+    font-variant-numeric: tabular-nums;
+  }
+  .week-time-label.is-first {
+    transform: translateY(2px);
+  }
+  .week-time-label.is-last {
+    transform: translateY(-100%);
+  }
+  .week-day-track {
+    position: relative;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+  }
+  .week-day-track:last-child {
+    border-right: none;
+  }
+  .week-day-track.is-today {
+    background: rgba(79, 70, 229, 0.035);
+  }
+  .week-hour-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--line);
+    pointer-events: none;
+  }
+  .week-now-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #EF4444;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .week-now-line::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #EF4444;
+  }
+  .week-event {
+    position: absolute;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 5px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1px;
+    overflow: hidden;
+    cursor: pointer;
+    box-sizing: border-box;
+    min-height: 28px;
+    line-height: 1.2;
+    z-index: 1;
+    transition: opacity .15s, transform .1s;
+  }
+  .week-event:active {
+    transform: scale(0.98);
+  }
+  .week-event.is-skipped {
+    opacity: .42;
+  }
+  .week-event-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: keep-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .week-event-time {
+    font-size: 10px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .week-extra-note {
+    margin-top: 10px;
     font-size: 12px;
     color: var(--quiet);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .week-extra-chip {
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--ink);
+    border: none;
+    cursor: pointer;
   }
 
   /* Monthly Calendar */
@@ -759,7 +884,8 @@
         </button>
       </div>
     </div>
-    <div class="week-cols" id="week-cols"></div>
+    <div class="week-grid-wrap" id="week-cols"></div>
+    <div id="week-extra"></div>
   </section>
 
   <!-- Tab: Monthly Calendar -->
@@ -1185,65 +1311,213 @@
     return addDays(d, diff);
   }
 
+  const WEEK_START_H = 9;
+  const WEEK_END_H = 21;
+  const WEEK_START_MIN = WEEK_START_H * 60;
+  const WEEK_END_MIN = WEEK_END_H * 60;
+  const WEEK_HOUR_H = 56;
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '#4F46E5').replace('#', '');
+    if (clean.length !== 6) return `rgba(79,70,229,${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function layoutDayEvents(list) {
+    const items = list.map(c => ({
+      cls: c,
+      s: Math.max(WEEK_START_MIN, Math.min(WEEK_END_MIN, toMin(c.start))),
+      e: Math.max(WEEK_START_MIN, Math.min(WEEK_END_MIN, toMin(c.end))),
+      col: 0,
+      cols: 1
+    })).sort((a, b) => a.s - b.s || b.e - a.e);
+
+    const clusters = [];
+    let cur = [];
+    let curEnd = -1;
+    items.forEach(it => {
+      if (!cur.length || it.s < curEnd) {
+        cur.push(it);
+        curEnd = Math.max(curEnd, Math.max(it.e, it.s + 25));
+      } else {
+        clusters.push(cur);
+        cur = [it];
+        curEnd = Math.max(it.e, it.s + 25);
+      }
+    });
+    if (cur.length) clusters.push(cur);
+
+    clusters.forEach(cluster => {
+      const colEnds = [];
+      cluster.forEach(it => {
+        const effEnd = Math.max(it.e, it.s + 25);
+        let placed = -1;
+        for (let k = 0; k < colEnds.length; k++) {
+          if (colEnds[k] <= it.s) {
+            placed = k;
+            break;
+          }
+        }
+        if (placed === -1) {
+          placed = colEnds.length;
+          colEnds.push(effEnd);
+        } else {
+          colEnds[placed] = effEnd;
+        }
+        it.col = placed;
+      });
+      const total = Math.max(1, colEnds.length);
+      cluster.forEach(it => { it.cols = total; });
+    });
+    return items;
+  }
+
   function renderWeek(classes, todayStr) {
     const mon = getMondayOf(weekAnchor);
-    const fri = addDays(mon, 4);
     const sun = addDays(mon, 6);
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
 
     // Show weekend columns only if any class runs on Sat/Sun
     const hasSat = classes.some(c => occursOn(c, addDays(mon, 5)));
     const hasSun = classes.some(c => occursOn(c, sun));
     const endOffset = hasSun ? 6 : (hasSat ? 5 : 4);
     const endDate = addDays(mon, endOffset);
+    const dayCount = endOffset + 1;
 
     document.getElementById('week-label').textContent =
       `${mon.getMonth() + 1}/${mon.getDate()} ~ ${endDate.getMonth() + 1}/${endDate.getDate()}`;
 
-    const colsEl = document.getElementById('week-cols');
-    colsEl.innerHTML = '';
-    if (endOffset >= 5) {
-      colsEl.style.gridTemplateColumns = window.innerWidth >= 760
-        ? `repeat(${endOffset + 1}, minmax(0, 1fr))`
-        : 'minmax(0, 1fr)';
-    } else {
-      colsEl.style.gridTemplateColumns = '';
+    const wrapEl = document.getElementById('week-cols');
+    wrapEl.innerHTML = '';
+
+    const extraEl = document.getElementById('week-extra');
+    extraEl.innerHTML = '';
+
+    const grid = document.createElement('div');
+    grid.className = 'week-grid';
+    grid.style.gridTemplateColumns = `48px repeat(${dayCount}, minmax(86px, 1fr))`;
+
+    // Corner cell
+    const corner = document.createElement('div');
+    corner.className = 'week-head-cell corner';
+    corner.textContent = '시간';
+    grid.appendChild(corner);
+
+    // Day headers
+    for (let i = 0; i <= endOffset; i++) {
+      const d = addDays(mon, i);
+      const ds = ymd(d);
+      const hc = document.createElement('div');
+      hc.className = 'week-head-cell' + (ds === todayStr ? ' is-today' : '');
+      hc.innerHTML = `
+        <span class="day-col-name">${DAYS_KR[d.getDay()]}</span>
+        <span class="day-col-date">${d.getMonth() + 1}/${d.getDate()}</span>
+      `;
+      grid.appendChild(hc);
     }
 
+    const totalH = (WEEK_END_H - WEEK_START_H) * WEEK_HOUR_H;
+
+    // Time axis column (09:00 ~ 21:00, 1-hour step)
+    const axis = document.createElement('div');
+    axis.className = 'week-time-axis';
+    axis.style.height = totalH + 'px';
+    for (let h = WEEK_START_H; h <= WEEK_END_H; h++) {
+      const lbl = document.createElement('div');
+      lbl.className = 'week-time-label'
+        + (h === WEEK_START_H ? ' is-first' : '')
+        + (h === WEEK_END_H ? ' is-last' : '');
+      lbl.style.top = ((h - WEEK_START_H) * WEEK_HOUR_H) + 'px';
+      lbl.textContent = `${pad(h)}:00`;
+      axis.appendChild(lbl);
+    }
+    grid.appendChild(axis);
+
+    const outOfRange = [];
+
+    // Day tracks
     for (let i = 0; i <= endOffset; i++) {
       const d = addDays(mon, i);
       const ds = ymd(d);
       const list = getClassesForDate(classes, d);
-      const col = document.createElement('div');
-      col.className = 'day-col' + (ds === todayStr ? ' is-today' : '');
-      col.innerHTML = `
-        <div class="day-col-head">
-          <span class="day-col-name">${DAYS_KR[d.getDay()]}요일</span>
-          <span class="day-col-date">${d.getMonth() + 1}/${d.getDate()}</span>
-        </div>
-      `;
-      if (!list.length) {
-        const emp = document.createElement('div');
-        emp.className = 'card-sub';
-        emp.style.padding = '8px 0';
-        emp.textContent = '수업 없음';
-        col.appendChild(emp);
-      } else {
-        list.forEach(c => {
-          const skipped = isSkipped(ds, c.id);
-          const chip = document.createElement('button');
-          chip.className = 'week-chip' + (skipped ? ' is-skipped' : '');
-          chip.innerHTML = `
-            <div class="week-chip-top">
-              <span class="dot" style="background:${c.color}"></span>
-              <span>${escapeHtml(c.name)}</span>
-            </div>
-            <div class="week-chip-time">${c.start}~${c.end}${skipped ? ' · 휴강' : ''}</div>
-          `;
-          chip.addEventListener('click', () => openDaySheet(c, ds));
-          col.appendChild(chip);
-        });
+      const track = document.createElement('div');
+      track.className = 'week-day-track' + (ds === todayStr ? ' is-today' : '');
+      track.style.height = totalH + 'px';
+
+      for (let h = WEEK_START_H + 1; h < WEEK_END_H; h++) {
+        const line = document.createElement('div');
+        line.className = 'week-hour-line';
+        line.style.top = ((h - WEEK_START_H) * WEEK_HOUR_H) + 'px';
+        track.appendChild(line);
       }
-      colsEl.appendChild(col);
+
+      if (ds === todayStr && nowMin >= WEEK_START_MIN && nowMin <= WEEK_END_MIN) {
+        const nl = document.createElement('div');
+        nl.className = 'week-now-line';
+        nl.style.top = (((nowMin - WEEK_START_MIN) / 60) * WEEK_HOUR_H) + 'px';
+        track.appendChild(nl);
+      }
+
+      const inRange = [];
+      list.forEach(c => {
+        const s = toMin(c.start);
+        const e = toMin(c.end);
+        if (e <= WEEK_START_MIN || s >= WEEK_END_MIN) {
+          outOfRange.push({ c, d, ds });
+        } else {
+          inRange.push(c);
+        }
+      });
+
+      const laid = layoutDayEvents(inRange);
+      laid.forEach(it => {
+        const c = it.cls;
+        const skipped = isSkipped(ds, c.id);
+        const topPx = ((it.s - WEEK_START_MIN) / 60) * WEEK_HOUR_H + 1;
+        const rawH = ((it.e - it.s) / 60) * WEEK_HOUR_H - 2;
+        const heightPx = Math.min(Math.max(rawH, 30), totalH - topPx - 1);
+        const wPct = 100 / it.cols;
+        const lPct = it.col * wPct;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'week-event' + (skipped ? ' is-skipped' : '');
+        btn.style.top = topPx + 'px';
+        btn.style.height = heightPx + 'px';
+        btn.style.left = `calc(${lPct}% + 2px)`;
+        btn.style.width = `calc(${wPct}% - 4px)`;
+        btn.style.background = hexToRgba(c.color, 0.16);
+        btn.style.borderLeft = `3px solid ${c.color}`;
+        btn.innerHTML = `
+          <span class="week-event-name">${escapeHtml(c.name)}${skipped ? ' (휴강)' : ''}</span>
+          <span class="week-event-time">${c.start}~${c.end}</span>
+        `;
+        btn.addEventListener('click', () => openDaySheet(c, ds));
+        track.appendChild(btn);
+      });
+
+      grid.appendChild(track);
+    }
+
+    wrapEl.appendChild(grid);
+
+    if (outOfRange.length) {
+      const note = document.createElement('div');
+      note.className = 'week-extra-note';
+      note.textContent = '09:00~21:00 외 수업: ';
+      outOfRange.forEach(({ c, d, ds }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'week-extra-chip';
+        chip.textContent = `${DAYS_KR[d.getDay()]} ${c.name} ${c.start}~${c.end}`;
+        chip.addEventListener('click', () => openDaySheet(c, ds));
+        note.appendChild(chip);
+      });
+      extraEl.appendChild(note);
     }
   }
 
@@ -1427,7 +1701,23 @@
   function downloadTimetablePng() {
     const classes = loadClasses();
     const mon = getMondayOf(weekAnchor);
-    const w = 1080, h = 760;
+    const hasSat = classes.some(c => occursOn(c, addDays(mon, 5)));
+    const hasSun = classes.some(c => occursOn(c, addDays(mon, 6)));
+    const endOffset = hasSun ? 6 : (hasSat ? 5 : 4);
+    const dayCount = endOffset + 1;
+    const end = addDays(mon, endOffset);
+
+    const w = 1200;
+    const topY = 120;
+    const headerH = 44;
+    const hourH = 56;
+    const gridH = (WEEK_END_H - WEEK_START_H) * hourH;
+    const h = topY + headerH + gridH + 44;
+    const padX = 44;
+    const axisW = 72;
+    const gridW = w - padX * 2 - axisW;
+    const colW = gridW / dayCount;
+
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
@@ -1438,48 +1728,89 @@
 
     ctx.fillStyle = '#111214';
     ctx.font = 'bold 30px Pretendard, sans-serif';
-    ctx.fillText('주간 스케줄표', 44, 56);
+    ctx.fillText('주간 스케줄표', padX, 56);
 
-    const end = addDays(mon, 4);
     ctx.fillStyle = '#6B7078';
     ctx.font = '20px Pretendard, sans-serif';
-    ctx.fillText(`${mon.getFullYear()}년 ${mon.getMonth() + 1}/${mon.getDate()} ~ ${end.getMonth() + 1}/${end.getDate()}`, 44, 90);
+    ctx.fillText(`${mon.getFullYear()}년 ${mon.getMonth() + 1}/${mon.getDate()} ~ ${end.getMonth() + 1}/${end.getDate()} (09:00~21:00)`, padX, 90);
 
-    const colW = (w - 88 - 48) / 5;
-    for (let i = 0; i < 5; i++) {
+    // Card backdrop
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, padX, topY, w - padX * 2, headerH + gridH, 16);
+    ctx.fill();
+
+    // Hour lines & labels
+    for (let hr = WEEK_START_H; hr <= WEEK_END_H; hr++) {
+      const y = topY + headerH + (hr - WEEK_START_H) * hourH;
+      ctx.strokeStyle = '#E5E7EB';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX + axisW, y);
+      ctx.lineTo(w - padX, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6B7078';
+      ctx.font = '600 14px Pretendard, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${pad(hr)}:00`, padX + axisW - 12, y + 5);
+    }
+    ctx.textAlign = 'left';
+
+    // Header separator
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.beginPath();
+    ctx.moveTo(padX, topY + headerH);
+    ctx.lineTo(w - padX, topY + headerH);
+    ctx.stroke();
+
+    // Columns & events
+    for (let i = 0; i < dayCount; i++) {
       const d = addDays(mon, i);
       const ds = ymd(d);
-      const x = 44 + i * (colW + 12);
-      const y = 118;
+      const cx = padX + axisW + i * colW;
 
-      ctx.fillStyle = '#FFFFFF';
-      roundRect(ctx, x, y, colW, h - 156, 18);
-      ctx.fill();
+      ctx.strokeStyle = '#E5E7EB';
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx, topY + headerH + gridH);
+      ctx.stroke();
 
       ctx.fillStyle = '#111214';
-      ctx.font = 'bold 20px Pretendard, sans-serif';
-      ctx.fillText(`${DAYS_KR[d.getDay()]} (${d.getMonth() + 1}/${d.getDate()})`, x + 16, y + 36);
+      ctx.font = 'bold 17px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${DAYS_KR[d.getDay()]} (${d.getMonth() + 1}/${d.getDate()})`, cx + colW / 2, topY + 28);
+      ctx.textAlign = 'left';
 
-      const list = getClassesForDate(classes, d).filter(c => !isSkipped(ds, c.id));
-      let cy = y + 60;
-      list.forEach(c => {
-        ctx.fillStyle = '#F3F4F6';
-        roundRect(ctx, x + 12, cy, colW - 24, 76, 12);
+      const list = getClassesForDate(classes, d)
+        .filter(c => !isSkipped(ds, c.id))
+        .filter(c => toMin(c.end) > WEEK_START_MIN && toMin(c.start) < WEEK_END_MIN);
+
+      layoutDayEvents(list).forEach(it => {
+        const c = it.cls;
+        const evW = colW / it.cols - 8;
+        const ex = cx + (colW / it.cols) * it.col + 4;
+        const ey = topY + headerH + ((it.s - WEEK_START_MIN) / 60) * hourH + 2;
+        const eh = Math.min(
+          Math.max(((it.e - it.s) / 60) * hourH - 4, 30),
+          topY + headerH + gridH - ey - 2
+        );
+
+        ctx.fillStyle = hexToRgba(c.color, 0.16);
+        roundRect(ctx, ex, ey, evW, eh, 8);
         ctx.fill();
 
         ctx.fillStyle = c.color;
-        ctx.beginPath();
-        ctx.arc(x + 26, cy + 28, 5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(ex, ey + 2, 4, eh - 4);
 
         ctx.fillStyle = '#111214';
-        ctx.font = 'bold 17px Pretendard, sans-serif';
-        ctx.fillText(c.name, x + 38, cy + 33);
+        ctx.font = 'bold 13px Pretendard, sans-serif';
+        ctx.fillText(c.name, ex + 10, ey + 17);
 
-        ctx.fillStyle = '#6B7078';
-        ctx.font = '15px Pretendard, sans-serif';
-        ctx.fillText(`${c.start} ~ ${c.end}`, x + 22, cy + 58);
-        cy += 86;
+        if (eh >= 34) {
+          ctx.fillStyle = '#4B5563';
+          ctx.font = '11px Pretendard, sans-serif';
+          ctx.fillText(`${c.start}~${c.end}`, ex + 10, ey + 32);
+        }
       });
     }
 
